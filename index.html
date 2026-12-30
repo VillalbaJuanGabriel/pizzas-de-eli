@@ -10,6 +10,9 @@
   <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32x32.png">
   <link rel="icon" type="image/png" sizes="16x16" href="img/favicon-16x16.png">
   <link rel="apple-touch-icon" sizes="180x180" href="img/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Pizzas de Eli">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -224,6 +227,17 @@
 
   <!-- Toast container -->
   <div class="toast-container" id="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Aviso de instalación PWA -->
+  <div class="install-banner" id="install-banner" role="dialog" aria-label="Instalar Las Pizzas de Eli" hidden>
+    <img class="install-banner-icon" src="img/icon-192.png" alt="" width="38" height="38" aria-hidden="true">
+    <div class="install-banner-text">
+      <strong>Instalá Las Pizzas de Eli</strong>
+      <span id="install-banner-hint">Acceso rápido desde tu pantalla de inicio</span>
+    </div>
+    <button class="install-banner-btn" id="install-btn" type="button">Instalar</button>
+    <button class="install-banner-close" id="install-close" type="button" aria-label="Cerrar">&times;</button>
+  </div>
 
   <script src="app.js"></script>
 </body>

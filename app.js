@@ -463,6 +463,7 @@ function renderCart() {
     const drawerOpen = document.getElementById('cart-drawer').classList.contains('is-open');
     mobileBar.classList.toggle('is-visible', count > 0 && !drawerOpen);
   }
+  updateInstallBannerPosition();
 
   if (cart.length === 0) {
     body.innerHTML = '<div class="cart-empty"><div class="cart-empty-icon" aria-hidden="true">🛒</div><p class="cart-empty-title">Tu pedido está vacío</p><p class="cart-empty-text">Sumá algo rico del menú para empezar.</p></div>';
@@ -718,10 +719,123 @@ function setupFooterYear() {
 }
 
 /* ==========================================
+   PWA: Service Worker + aviso de instalación
+   ========================================== */
+const INSTALL_DISMISS_KEY = 'laspizzasdeeli_install_dismissed';
+let deferredInstallPrompt = null;
+
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredInstallPrompt = e;
+  showInstallBanner();
+});
+
+function isAppInstalled() {
+  return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches)
+    || navigator.standalone === true
+    || document.referrer.indexOf('android-app://') === 0;
+}
+
+function updateInstallBannerPosition() {
+  const banner = document.getElementById('install-banner');
+  if (!banner) return;
+  const bar = document.getElementById('mobile-cart-bar');
+  banner.classList.toggle('is-raised', !!(bar && bar.classList.contains('is-visible')));
+}
+
+function setupInstallBanner() {
+  const banner = document.getElementById('install-banner');
+  const btn = document.getElementById('install-btn');
+  const close = document.getElementById('install-close');
+  const hint = document.getElementById('install-banner-hint');
+  if (!banner || !btn || !close || isAppInstalled()) return;
+
+  let dismissed = false;
+  try { dismissed = localStorage.getItem(INSTALL_DISMISS_KEY) === '1'; } catch (e) {}
+
+  const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent || '')
+    || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+  window.addEventListener('appinstalled', () => {
+    deferredInstallPrompt = null;
+    banner.hidden = true;
+    try { localStorage.removeItem(INSTALL_DISMISS_KEY); } catch (e) {}
+    showToast('¡Listo! Las Pizzas de Eli quedó instalada.', 'success');
+  });
+
+  btn.addEventListener('click', async () => {
+    if (deferredInstallPrompt) {
+      const promptEvent = deferredInstallPrompt;
+      deferredInstallPrompt = null;
+      banner.hidden = true;
+      promptEvent.prompt();
+      try {
+        const choice = await promptEvent.userChoice;
+        if (!choice || choice.outcome !== 'accepted') {
+          deferredInstallPrompt = promptEvent;
+          if (!dismissed) banner.hidden = false;
+        }
+      } catch (err) {
+        console.warn('No se pudo completar la instalación:', err);
+      }
+      return;
+    }
+
+    if (isIOS) {
+      showToast('En iPhone/iPad: tocá Compartir y elegí "Agregar a pantalla de inicio".', 'success', 7000);
+      return;
+    }
+    showToast('La instalación todavía no está disponible en este navegador. Probá de nuevo en unos segundos o usá el menú → "Instalar aplicación".', 'success', 7000);
+  });
+
+  close.addEventListener('click', () => {
+    banner.hidden = true;
+    dismissed = true;
+    try { localStorage.setItem(INSTALL_DISMISS_KEY, '1'); } catch (e) {}
+  });
+
+  if (isIOS && !dismissed) {
+    if (hint) hint.textContent = 'En iPhone: Compartir → Agregar a pantalla de inicio';
+    btn.textContent = 'Ver pasos';
+    banner.hidden = false;
+    updateInstallBannerPosition();
+  }
+}
+
+function showInstallBanner() {
+  const banner = document.getElementById('install-banner');
+  const btn = document.getElementById('install-btn');
+  const hint = document.getElementById('install-banner-hint');
+  if (!banner || !btn || isAppInstalled()) return;
+  let dismissed = false;
+  try { dismissed = localStorage.getItem(INSTALL_DISMISS_KEY) === '1'; } catch (e) {}
+  if (dismissed) return;
+  if (hint) hint.textContent = 'Acceso rápido desde tu pantalla de inicio';
+  btn.textContent = 'Instalar';
+  banner.hidden = false;
+  updateInstallBannerPosition();
+}
+
+function registerServiceWorker() {
+  if (!('serviceWorker' in navigator)) return;
+  const isSecure = window.location.protocol === 'https:'
+    || window.location.hostname === 'localhost'
+    || window.location.hostname === '127.0.0.1';
+  if (!isSecure) return;
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch((err) => {
+      console.warn('No se pudo registrar el service worker:', err);
+    });
+  });
+}
+
+/* ==========================================
    INIT
    ========================================== */
 function init() {
   setupCartDrawer();
+  setupInstallBanner();
+  registerServiceWorker();
   setupKeyboard();
   setupFooterYear();
   renderFilters();

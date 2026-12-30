@@ -4,6 +4,7 @@
   "description": "Rotisería en Villa Nueva y Villa María, Córdoba. Armá tu pedido y confirmalo por WhatsApp.",
   "lang": "es",
   "start_url": ".",
+  "scope": ".",
   "display": "standalone",
   "background_color": "#141110",
   "theme_color": "#16110f",
