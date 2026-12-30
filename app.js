@@ -613,10 +613,13 @@ function validateCustomerData(data) {
    ========================================== */
 function openWhatsAppWithText(message) {
   const url = 'https://wa.me/' + WHATSAPP_NUMBER + '?text=' + encodeURIComponent(message);
-  const win = window.open(url, '_blank', 'noopener');
-  if (!win) {
-    window.location.href = url;
-  }
+  const a = document.createElement('a');
+  a.href = url;
+  a.target = '_blank';
+  a.rel = 'noopener noreferrer';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
 }
 
 function buildWhatsAppMessage(customer) {
