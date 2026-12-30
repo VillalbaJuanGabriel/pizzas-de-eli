@@ -951,7 +951,6 @@ input:focus-visible, textarea:focus-visible {
   border-radius: 10px;
 }
 .cart-footer-note strong { color: var(--text); }
-.cart-footer-note a { color: var(--green); text-decoration: underline; }
 .cart-footer .btn-ghost { margin-top: 4px; }
 
 /* ========== Mobile cart bar ========== */
