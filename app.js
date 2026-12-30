@@ -843,7 +843,7 @@ function downloadBlob(blob, filename) {
 }
 
 function openWhatsAppChat() {
-  const url = 'https://wa.me/' + WHATSAPP_NUMBER;
+  const url = 'https://web.whatsapp.com/send?phone=' + WHATSAPP_NUMBER;
   const win = window.open(url, '_blank', 'noopener');
   if (!win) {
     window.location.href = url;
@@ -914,7 +914,7 @@ async function checkoutWhatsApp() {
     }
 
     openWhatsAppChat();
-    finishCheckout('Se descargó el PDF. En el chat del local (' + WHATSAPP_DISPLAY_NUMBER + '), adjuntá el archivo y tocá enviar.');
+    finishCheckout('Se descargó "' + fileName + '". En el chat del local (' + WHATSAPP_DISPLAY_NUMBER + '), adjuntá ese PDF y tocá enviar.');
 
   } catch (err) {
     console.error('Error al generar el pedido:', err);
