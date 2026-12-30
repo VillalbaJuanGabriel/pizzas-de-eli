@@ -9,25 +9,12 @@ const CART_STORAGE_KEY = 'laspizzasdeely_cart';
 const CUSTOMER_STORAGE_KEY = 'laspizzasdeely_customer';
 
 /* ==========================================
-   ALOJAMIENTO DEL PDF (link para WhatsApp)
-   Completar con tu proveedor de almacenamiento
-   para que el chat del local reciba el link al PDF.
-   Ejemplo con Supabase Storage (bucket "pedidos" público):
-     uploadUrl: 'https://<REF>.supabase.co/storage/v1/object/pedidos'
-     publicBaseUrl: 'https://<REF>.supabase.co/storage/v1/object/public/pedidos'
-     headers: {
-       apikey: '<CLAVE_ANON>',
-       Authorization: 'Bearer <CLAVE_ANON>'
-     }
-   Si el proveedor devuelve la URL en un JSON, indicá el
-   campo en responseUrlField (p. ej. 'url'). Si no, dejalo ''.
+   ALOJAMIENTO TEMPORAL DEL PDF (100% front-end)
+   El comprobante se sube a un buzón público temporal
+   (sin cuenta ni clave) y se envía su link por WhatsApp.
+   Si falla, se usa el flujo local (compartir / descargar).
    ========================================== */
-const PDF_UPLOAD = {
-  uploadUrl: '',
-  publicBaseUrl: '',
-  headers: {},
-  responseUrlField: ''
-};
+const PDF_UPLOAD_TIMEOUT_MS = 8000;
 
 const MENU = [
   {
@@ -868,23 +855,68 @@ function pdfUploadToken() {
   return Math.random().toString(36).slice(2) + Date.now().toString(36);
 }
 
-async function uploadPdfForLink(pdfBlob, filename) {
-  if (!PDF_UPLOAD.uploadUrl || !PDF_UPLOAD.publicBaseUrl) return null;
+async function fetchWithTimeout(url, options) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), PDF_UPLOAD_TIMEOUT_MS);
+  try {
+    return await fetch(url, Object.assign({}, options, { signal: controller.signal }));
+  } finally {
+    clearTimeout(timer);
+  }
+}
 
-  const objectName = Date.now() + '-' + pdfUploadToken() + '-' + filename;
-  const uploadEndpoint = PDF_UPLOAD.uploadUrl.replace(/\/$/, '') + '/' + encodeURIComponent(objectName);
-  const headers = Object.assign({ 'Content-Type': 'application/pdf' }, PDF_UPLOAD.headers || {});
-  const resp = await fetch(uploadEndpoint, { method: 'POST', headers: headers, body: pdfBlob });
-  if (!resp.ok) {
-    throw new Error('No se pudo subir el PDF (' + resp.status + ')');
+async function uploadPdfToLitterbox(pdfBlob, filename) {
+  const form = new FormData();
+  form.append('reqtype', 'fileupload');
+  form.append('time', '24h');
+  form.append('fileToUpload', pdfBlob, filename);
+  const resp = await fetchWithTimeout('https://litterbox.catbox.moe/resources/internals/api.php', {
+    method: 'POST',
+    body: form
+  });
+  if (!resp.ok) throw new Error('litterbox respondió ' + resp.status);
+  const url = (await resp.text()).trim();
+  return /^https:\/\//.test(url) ? url : null;
+}
+
+async function uploadPdfToFilebin(pdfBlob, filename) {
+  const bin = 'ely-' + pdfUploadToken().toLowerCase();
+  const objectName = pdfUploadToken() + '-' + filename;
+  const url = 'https://filebin.net/' + bin + '/' + objectName;
+  const resp = await fetchWithTimeout(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/pdf' },
+    body: pdfBlob
+  });
+  if (!resp.ok) throw new Error('filebin respondió ' + resp.status);
+  return url;
+}
+
+async function uploadPdfToTmpFiles(pdfBlob, filename) {
+  const form = new FormData();
+  form.append('file', pdfBlob, filename);
+  form.append('expire', '86400');
+  const resp = await fetchWithTimeout('https://tmpfiles.org/api/v1/upload', {
+    method: 'POST',
+    body: form
+  });
+  if (!resp.ok) throw new Error('tmpfiles respondió ' + resp.status);
+  const data = await resp.json();
+  const url = data && data.data && data.data.url;
+  return typeof url === 'string' && /^https:\/\//.test(url) ? url : null;
+}
+
+async function uploadPdfForLink(pdfBlob, filename) {
+  const providers = [uploadPdfToLitterbox, uploadPdfToFilebin, uploadPdfToTmpFiles];
+  for (const upload of providers) {
+    try {
+      const link = await upload(pdfBlob, filename);
+      if (link) return link;
+    } catch (err) {
+      console.warn('No se pudo alojar el PDF:', err);
+    }
   }
-  if (PDF_UPLOAD.responseUrlField) {
-    const data = await resp.json();
-    return data && typeof data[PDF_UPLOAD.responseUrlField] === 'string'
-      ? data[PDF_UPLOAD.responseUrlField]
-      : null;
-  }
-  return PDF_UPLOAD.publicBaseUrl.replace(/\/$/, '') + '/' + encodeURIComponent(objectName);
+  return null;
 }
 
 function openWhatsAppWithText(message) {
@@ -945,7 +977,12 @@ async function checkoutWhatsApp() {
     const message = buildWhatsAppMessage(customer);
     const pdfBlob = buildOrderPdfBlob(customer);
     const fileName = buildPdfFileName();
-    const pdfFile = new File([pdfBlob], fileName, { type: 'application/pdf' });
+    let pdfFile = null;
+    try {
+      if (typeof File === 'function') {
+        pdfFile = new File([pdfBlob], fileName, { type: 'application/pdf' });
+      }
+    } catch (e) {}
 
     let pdfLink = null;
     try {
@@ -964,7 +1001,8 @@ async function checkoutWhatsApp() {
       return;
     }
 
-    const canShareFiles = typeof navigator !== 'undefined'
+    const canShareFiles = pdfFile
+      && typeof navigator !== 'undefined'
       && navigator.canShare
       && navigator.canShare({ files: [pdfFile] });
 
