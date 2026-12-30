@@ -8,13 +8,7 @@ const WHATSAPP_DISPLAY_NUMBER = '353 569-8900';
 const CART_STORAGE_KEY = 'laspizzasdeely_cart';
 const CUSTOMER_STORAGE_KEY = 'laspizzasdeely_customer';
 
-/* ==========================================
-   ALOJAMIENTO TEMPORAL DEL PDF (100% front-end)
-   El comprobante se sube a un buzón público temporal
-   (sin cuenta ni clave) y se envía su link por WhatsApp.
-   Si falla, se usa el flujo local (compartir / descargar).
-   ========================================== */
-const PDF_UPLOAD_TIMEOUT_MS = 8000;
+
 
 const MENU = [
   {
@@ -848,77 +842,6 @@ function downloadBlob(blob, filename) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-function pdfUploadToken() {
-  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
-    return crypto.randomUUID().replace(/-/g, '').slice(0, 16);
-  }
-  return Math.random().toString(36).slice(2) + Date.now().toString(36);
-}
-
-async function fetchWithTimeout(url, options) {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), PDF_UPLOAD_TIMEOUT_MS);
-  try {
-    return await fetch(url, Object.assign({}, options, { signal: controller.signal }));
-  } finally {
-    clearTimeout(timer);
-  }
-}
-
-async function uploadPdfToLitterbox(pdfBlob, filename) {
-  const form = new FormData();
-  form.append('reqtype', 'fileupload');
-  form.append('time', '24h');
-  form.append('fileToUpload', pdfBlob, filename);
-  const resp = await fetchWithTimeout('https://litterbox.catbox.moe/resources/internals/api.php', {
-    method: 'POST',
-    body: form
-  });
-  if (!resp.ok) throw new Error('litterbox respondió ' + resp.status);
-  const url = (await resp.text()).trim();
-  return /^https:\/\//.test(url) ? url : null;
-}
-
-async function uploadPdfToFilebin(pdfBlob, filename) {
-  const bin = 'ely-' + pdfUploadToken().toLowerCase();
-  const objectName = pdfUploadToken() + '-' + filename;
-  const url = 'https://filebin.net/' + bin + '/' + objectName;
-  const resp = await fetchWithTimeout(url, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/pdf' },
-    body: pdfBlob
-  });
-  if (!resp.ok) throw new Error('filebin respondió ' + resp.status);
-  return url;
-}
-
-async function uploadPdfToTmpFiles(pdfBlob, filename) {
-  const form = new FormData();
-  form.append('file', pdfBlob, filename);
-  form.append('expire', '86400');
-  const resp = await fetchWithTimeout('https://tmpfiles.org/api/v1/upload', {
-    method: 'POST',
-    body: form
-  });
-  if (!resp.ok) throw new Error('tmpfiles respondió ' + resp.status);
-  const data = await resp.json();
-  const url = data && data.data && data.data.url;
-  return typeof url === 'string' && /^https:\/\//.test(url) ? url : null;
-}
-
-async function uploadPdfForLink(pdfBlob, filename) {
-  const providers = [uploadPdfToLitterbox, uploadPdfToFilebin, uploadPdfToTmpFiles];
-  for (const upload of providers) {
-    try {
-      const link = await upload(pdfBlob, filename);
-      if (link) return link;
-    } catch (err) {
-      console.warn('No se pudo alojar el PDF:', err);
-    }
-  }
-  return null;
-}
-
 function openWhatsAppWithText(message) {
   const url = 'https://wa.me/' + WHATSAPP_NUMBER + '?text=' + encodeURIComponent(message);
   const win = window.open(url, '_blank', 'noopener');
@@ -984,23 +907,6 @@ async function checkoutWhatsApp() {
       }
     } catch (e) {}
 
-    let pdfLink = null;
-    try {
-      pdfLink = await uploadPdfForLink(pdfBlob, fileName);
-    } catch (uploadErr) {
-      console.warn('No se pudo alojar el PDF, se usa el flujo local:', uploadErr);
-    }
-
-    if (pdfLink) {
-      if (!WHATSAPP_NUMBER || /X/.test(WHATSAPP_NUMBER)) {
-        showToast('Se generó el link del PDF. Configurá el número de WhatsApp en app.js.', 'error');
-        return;
-      }
-      showToast('Pedido listo: se abrió el chat del local (' + WHATSAPP_DISPLAY_NUMBER + ') con el link al comprobante PDF.', 'success', 5500);
-      openWhatsAppWithText(message + '\n\nComprobante PDF: ' + pdfLink);
-      return;
-    }
-
     const canShareFiles = pdfFile
       && typeof navigator !== 'undefined'
       && navigator.canShare
@@ -1012,7 +918,7 @@ async function checkoutWhatsApp() {
           files: [pdfFile],
           text: message
         });
-        showToast('Compartiste el pedido con el PDF. Si elegiste WhatsApp, enviá el pedido al chat del local (' + WHATSAPP_DISPLAY_NUMBER + ').', 'success', 5500);
+        showToast('El PDF quedó adjunto: elegí WhatsApp y el chat del local (' + WHATSAPP_DISPLAY_NUMBER + '), después tocá enviar.', 'success', 6500);
         return;
       } catch (shareErr) {
         if (shareErr && shareErr.name === 'AbortError') {
