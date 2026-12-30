@@ -192,12 +192,10 @@ input:focus-visible, textarea:focus-visible {
 .brand-mark {
   width: 42px;
   height: 42px;
-  background: #2A211B;
-  border: 1px solid #3D3128;
-  border-radius: 12px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  border: 1px solid rgba(255, 180, 84, 0.28);
+  border-radius: 50%;
+  object-fit: contain;
+  display: block;
   flex-shrink: 0;
 }
 .brand-text {
