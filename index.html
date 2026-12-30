@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Las Pizzas de Ely - Rotisería en Villa María y Villa Nueva, Córdoba. Armá tu pedido y confirmalo por WhatsApp.">
+  <meta name="theme-color" content="#16110f">
+  <title>Las Pizzas de Ely | Pedí online</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Bricolage+Grotesque:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Header -->
+  <header class="site-header" id="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#catalogo" aria-label="Ir al catálogo">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 2C7.03 2 3 6.03 3 11c0 2.36.91 4.5 2.4 6.1L12 22l6.6-4.9A8.96 8.96 0 0 0 21 11c0-4.97-4.03-9-9-9Z" fill="#FFB454" fill-opacity=".18" stroke="#FFB454" stroke-width="1.5"/>
+            <path d="M8 10.5 10.2 13 16 7.5" stroke="#FFB454" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <span class="brand-name">Las Pizzas de Ely</span>
+          <span class="brand-sub">Villa María / Villa Nueva</span>
+        </span>
+      </a>
+
+      <button class="cart-trigger" id="cart-trigger" aria-label="Abrir tu pedido">
+        <span class="cart-trigger-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 6h15l-1.5 9h-13z"/>
+            <circle cx="9" cy="20" r="1.5" fill="currentColor" stroke="none"/>
+            <circle cx="18" cy="20" r="1.5" fill="currentColor" stroke="none"/>
+            <path d="M6 6L5 3H2"/>
+          </svg>
+        </span>
+        <span class="cart-trigger-text">Tu pedido</span>
+        <span class="cart-badge" id="cart-badge" aria-live="polite">0</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Quick hero / banner -->
+  <section class="quick-hero" id="inicio">
+    <div class="container quick-hero-inner">
+      <div class="quick-hero-copy">
+        <p class="quick-eyebrow">Rotisería en Villa María y Villa Nueva</p>
+        <h1 class="quick-title">¿Qué vas a pedir <span class="accent">hoy</span>?</h1>
+        <p class="quick-lead">Elegí, sumá al carrito y confirmá por WhatsApp. Rápido y sin vueltas.</p>
+      </div>
+      <div class="quick-hero-pills" aria-label="Información rápida">
+        <span class="pill">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 1 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.7"/></svg>
+          Envío o retiro
+        </span>
+        <span class="pill">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+          Hecho al momento
+        </span>
+        <span class="pill pill-whatsapp">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
+          Pedido por WhatsApp
+        </span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Catalog -->
+  <main class="catalog" id="catalogo">
+    <div class="container">
+      <div class="catalog-top">
+        <div>
+          <p class="section-label">Menú</p>
+          <h2 class="section-title">Elegí lo que se te antoja</h2>
+        </div>
+        <p class="catalog-hint">Tocá <strong>Agregar</strong> y armá tu pedido.</p>
+      </div>
+
+      <!-- Category filters -->
+      <div class="filters" id="filters" aria-label="Filtrar por categoría">
+        <button class="filter-chip is-active" data-filter="all">Todo</button>
+        <!-- chips generados por JS -->
+      </div>
+
+      <!-- Product list -->
+      <div class="catalog-list" id="catalog-list">
+        <!-- categorías y productos generados por JS -->
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <p class="footer-logo">Las Pizzas <span class="accent">de Ely</span></p>
+        <p class="footer-text">Rotisería artesanal en Villa María y Villa Nueva, Córdoba.</p>
+      </div>
+      <div class="footer-info">
+        <p class="footer-info-item">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 1 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.7"/></svg>
+          Villa María / Villa Nueva
+        </p>
+        <p class="footer-info-item">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 6h15l-1.5 9h-13z"/><circle cx="9" cy="20" r="1.5" fill="currentColor" stroke="none"/><circle cx="18" cy="20" r="1.5" fill="currentColor" stroke="none"/><path d="M6 6L5 3H2"/></svg>
+          Pedidos por WhatsApp
+        </p>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <p>© <span id="footer-year"></span> Las Pizzas de Ely.</p>
+    </div>
+  </footer>
+  <!-- Cart Drawer / Checkout -->
+  <div class="cart-drawer" id="cart-drawer" aria-hidden="true">
+    <div class="cart-backdrop" id="cart-backdrop"></div>
+    <aside class="cart-panel" role="dialog" aria-modal="true" aria-labelledby="cart-title">
+      <div class="cart-header">
+        <div class="cart-header-left">
+          <div class="cart-header-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6h15l-1.5 9h-13z"/><circle cx="9" cy="20" r="1.5" fill="currentColor" stroke="none"/><circle cx="18" cy="20" r="1.5" fill="currentColor" stroke="none"/><path d="M6 6L5 3H2"/></svg>
+          </div>
+          <div>
+            <h2 class="cart-title" id="cart-title">Tu pedido</h2>
+            <p class="cart-subtitle" id="cart-subtitle">0 productos</p>
+          </div>
+        </div>
+        <button class="icon-btn" id="cart-close" aria-label="Cerrar carrito">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        </button>
+      </div>
+
+      <div class="cart-body" id="cart-body">
+        <!-- items por JS -->
+      </div>
+
+      <div class="cart-footer">
+        <div class="cart-total-row">
+          <span class="cart-total-label">Total</span>
+          <span class="cart-total-value" id="cart-total">$0</span>
+        </div>
+
+        <div class="checkout-form" id="checkout-form">
+          <p class="checkout-form-title">Tus datos</p>
+
+          <div class="field">
+            <label class="field-label" for="customer-name">Nombre <span class="req">*</span></label>
+            <input class="field-input" id="customer-name" name="customer-name" type="text" autocomplete="name" placeholder="Tu nombre" maxlength="60" required>
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="customer-phone">Teléfono <span class="req">*</span></label>
+            <input class="field-input" id="customer-phone" name="customer-phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="Ej: 353 1234567" maxlength="30" required>
+          </div>
+
+          <div class="field">
+            <span class="field-label" id="delivery-label">Entrega <span class="req">*</span></span>
+            <div class="delivery-options" role="radiogroup" aria-labelledby="delivery-label">
+              <label class="delivery-option">
+                <input type="radio" name="delivery-method" value="delivery" id="delivery-delivery" checked>
+                <span class="delivery-option-ui">
+                  <span class="delivery-option-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 7h11v8H3zM14 10h4l3 3v2h-7v-5z"/><circle cx="7.5" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></svg>
+                  </span>
+                  <span class="delivery-option-text">
+                    <strong>Envío por cadete</strong>
+                    <small>Te lo llevamos</small>
+                  </span>
+                </span>
+              </label>
+              <label class="delivery-option">
+                <input type="radio" name="delivery-method" value="pickup" id="delivery-pickup">
+                <span class="delivery-option-ui">
+                  <span class="delivery-option-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 10l2-6h14l2 6"/><path d="M5 10v10h14V10"/><path d="M9 20v-6h6v6"/></svg>
+                  </span>
+                  <span class="delivery-option-text">
+                    <strong>Retiro en el local</strong>
+                    <small>Lo pasás a buscar</small>
+                  </span>
+                </span>
+              </label>
+            </div>
+          </div>
+
+          <div class="field" id="address-field">
+            <label class="field-label" for="customer-address">Dirección <span class="req">*</span></label>
+            <input class="field-input" id="customer-address" name="customer-address" type="text" autocomplete="street-address" placeholder="Calle, número, barrio" maxlength="120">
+            <p class="field-hint">Incluí piso/depto o referencia si hace falta.</p>
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="customer-notes">Nota (opcional)</label>
+            <textarea class="field-input field-textarea" id="customer-notes" name="customer-notes" rows="2" placeholder="Ej: sin aceitunas, timbre roto, etc." maxlength="180"></textarea>
+          </div>
+        </div>
+
+        <p class="cart-footer-note">El pedido se prepara para el WhatsApp del local (<strong>353 569-8900</strong>). Con el almacenamiento de PDF configurado, el chat se abre con el link al comprobante; si no, en celular se comparte el PDF adjunto y en PC se descarga para adjuntarlo manualmente. <a href="https://wa.me/5493535698900" target="_blank" rel="noopener">Abrir chat del local</a></p>
+
+        <button class="btn btn-primary btn-block" id="checkout-btn">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
+            <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/>
+          </svg>
+          <span>Confirmar pedido por WhatsApp</span>
+        </button>
+        <button class="btn btn-ghost btn-block" id="clear-cart-btn" type="button">Vaciar carrito</button>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Mobile sticky cart bar -->
+  <div class="mobile-cart-bar" id="mobile-cart-bar">
+    <button class="mobile-cart-bar-btn" id="mobile-cart-bar-btn" aria-label="Ver tu pedido">
+      <span class="mobile-cart-bar-left">
+        <span class="mobile-cart-bar-count" id="mobile-cart-count">0</span>
+        <span class="mobile-cart-bar-label">Ver mi pedido</span>
+      </span>
+      <span class="mobile-cart-bar-total" id="mobile-cart-total">$0</span>
+    </button>
+  </div>
+
+  <!-- Toast container -->
+  <div class="toast-container" id="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
