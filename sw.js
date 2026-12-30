@@ -2,7 +2,7 @@
    LAS PIZZAS DE ELI - Service Worker (PWA)
    Caché del shell de la app para carga offline
    ========================================== */
-const CACHE_NAME = 'pizzas-de-eli-v1';
+const CACHE_NAME = 'pizzas-de-eli-v2';
 const APP_SHELL = [
   './',
   './index.html',

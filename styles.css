@@ -1222,7 +1222,7 @@ input:focus-visible, textarea:focus-visible {
 .install-banner {
   position: fixed;
   left: 50%;
-  bottom: 16px;
+  bottom: calc(16px + env(safe-area-inset-bottom));
   transform: translateX(-50%);
   z-index: 300;
   width: min(calc(100% - 24px), 430px);
