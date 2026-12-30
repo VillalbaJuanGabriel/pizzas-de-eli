@@ -1,12 +1,12 @@
 /**
- * LAS PIZZAS DE ELY - Catálogo rápido (dark)
+ * LAS PIZZAS DE ELI - Catálogo rápido (dark)
  * Vanilla JS: catálogo, filtros, carrito, checkout WhatsApp + PDF.
  */
 
 const WHATSAPP_NUMBER = '5493535698900';
 const WHATSAPP_DISPLAY_NUMBER = '353 569-8900';
-const CART_STORAGE_KEY = 'laspizzasdeely_cart';
-const CUSTOMER_STORAGE_KEY = 'laspizzasdeely_customer';
+const CART_STORAGE_KEY = 'laspizzasdeeli_cart';
+const CUSTOMER_STORAGE_KEY = 'laspizzasdeeli_customer';
 
 
 
@@ -702,7 +702,7 @@ function buildOrderPdfBlob(customer) {
   }
 
   // Header
-  addText('Las Pizzas de Ely', margin, y, 'F2', 22); y -= 22;
+  addText('Las Pizzas de Eli', margin, y, 'F2', 22); y -= 22;
   addText('Rotiseria artesanal - Villa Maria / Villa Nueva, Cordoba', margin, y, 'F1', 10); y -= 24;
   addLine(margin, y, pageW - margin, y, 1); y -= 22;
 
@@ -772,7 +772,7 @@ function buildOrderPdfBlob(customer) {
   y -= 20;
 
   addText('Gracias por tu pedido!', margin, y, 'F2', 11); y -= 16;
-  addText('Las Pizzas de Ely - WhatsApp: ' + WHATSAPP_DISPLAY_NUMBER, margin, y, 'F1', 9);
+  addText('Las Pizzas de Eli - WhatsApp: ' + WHATSAPP_DISPLAY_NUMBER, margin, y, 'F1', 9);
 
   const contentStream = lines.join('\n');
   const encoderParts = [];
@@ -828,7 +828,7 @@ function buildOrderPdfBlob(customer) {
 function buildPdfFileName() {
   const d = new Date();
   const stamp = d.getFullYear() + pad2(d.getMonth() + 1) + pad2(d.getDate()) + '-' + pad2(d.getHours()) + pad2(d.getMinutes());
-  return 'pedido-las-pizzas-de-ely-' + stamp + '.pdf';
+  return 'pedido-las-pizzas-de-eli-' + stamp + '.pdf';
 }
 
 function downloadBlob(blob, filename) {
@@ -842,41 +842,19 @@ function downloadBlob(blob, filename) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-function openWhatsAppWithText(message) {
-  const url = 'https://wa.me/' + WHATSAPP_NUMBER + '?text=' + encodeURIComponent(message);
+function openWhatsAppChat() {
+  const url = 'https://wa.me/' + WHATSAPP_NUMBER;
   const win = window.open(url, '_blank', 'noopener');
   if (!win) {
     window.location.href = url;
   }
 }
 
-function buildWhatsAppMessage(customer) {
-  const lines = [];
-  lines.push('Hola! Quiero hacer un pedido en *Las Pizzas de Ely*:');
-  lines.push('');
-  lines.push('*Detalle del pedido:*');
-  cart.forEach(item => {
-    const subtotal = item.price * item.quantity;
-    lines.push('- ' + item.quantity + ' x ' + item.name + ' (' + item.categoryName + ') - ' + formatPrice(subtotal));
-  });
-  lines.push('');
-  lines.push('*TOTAL: ' + formatPrice(cartTotal()) + '*');
-  lines.push('');
-  lines.push('*Datos del cliente:*');
-  lines.push('Nombre: ' + customer.name);
-  lines.push('Teléfono: ' + customer.phone);
-  if (customer.deliveryMethod === 'pickup') {
-    lines.push('Entrega: Retiro en el local');
-  } else {
-    lines.push('Entrega: Envío por cadete');
-    lines.push('Dirección: ' + customer.address);
-  }
-  if (customer.notes) {
-    lines.push('Nota: ' + customer.notes);
-  }
-  lines.push('');
-  lines.push('Gracias!');
-  return lines.join('\n');
+function finishCheckout(message) {
+  cart = [];
+  saveCart();
+  renderCart();
+  showToast(message, 'success', 6500);
 }
 
 async function checkoutWhatsApp() {
@@ -897,7 +875,6 @@ async function checkoutWhatsApp() {
   }
 
   try {
-    const message = buildWhatsAppMessage(customer);
     const pdfBlob = buildOrderPdfBlob(customer);
     const fileName = buildPdfFileName();
     let pdfFile = null;
@@ -917,11 +894,8 @@ async function checkoutWhatsApp() {
 
     if (canShareFiles) {
       try {
-        await navigator.share({
-          files: [pdfFile],
-          text: message
-        });
-        showToast('El PDF quedó adjunto: elegí WhatsApp y el chat del local (' + WHATSAPP_DISPLAY_NUMBER + '), después tocá enviar.', 'success', 6500);
+        await navigator.share({ files: [pdfFile] });
+        finishCheckout('PDF listo: elegí WhatsApp y el chat del local (' + WHATSAPP_DISPLAY_NUMBER + '), y tocá enviar.');
         return;
       } catch (shareErr) {
         if (shareErr && shareErr.name === 'AbortError') {
@@ -939,8 +913,8 @@ async function checkoutWhatsApp() {
       return;
     }
 
-    showToast('Se descargó el PDF. En el chat de WhatsApp del local (' + WHATSAPP_DISPLAY_NUMBER + '), adjuntá el archivo y enviá el pedido.', 'success', 5500);
-    openWhatsAppWithText(message + '\n\n(Adjunto el comprobante del pedido en PDF).');
+    openWhatsAppChat();
+    finishCheckout('Se descargó el PDF. En el chat del local (' + WHATSAPP_DISPLAY_NUMBER + '), adjuntá el archivo y tocá enviar.');
 
   } catch (err) {
     console.error('Error al generar el pedido:', err);
