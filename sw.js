@@ -1,8 +1,9 @@
 /* ==========================================
    LAS PIZZAS DE ELI - Service Worker (PWA)
-   Caché del shell de la app para carga offline
+   Red primero para tener siempre la última versión,
+   caché como respaldo para abrir sin conexión
    ========================================== */
-const CACHE_NAME = 'pizzas-de-eli-v2';
+const CACHE_NAME = 'pizzas-de-eli-v3';
 const APP_SHELL = [
   './',
   './index.html',
@@ -44,33 +45,18 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  if (req.mode === 'navigate') {
-    event.respondWith(
-      fetch(req)
-        .then((res) => {
-          if (res.ok) {
-            const copy = res.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put('./index.html', copy));
-          }
-          return res;
-        })
-        .catch(() => caches.match('./index.html').then((res) => res || caches.match('./')))
-    );
-    return;
-  }
-
   event.respondWith(
-    caches.match(req).then((cached) => {
-      const network = fetch(req)
-        .then((res) => {
-          if (res.ok) {
-            const copy = res.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
-          }
-          return res;
-        })
-        .catch(() => cached);
-      return cached || network;
-    })
+    fetch(req)
+      .then((res) => {
+        if (res.ok) {
+          const copy = res.clone();
+          caches.open(CACHE_NAME).then((cache) => {
+            cache.put(req.mode === 'navigate' ? './index.html' : req, copy);
+          });
+        }
+        return res;
+      })
+      .catch(() => caches.match(req.mode === 'navigate' ? './index.html' : req)
+        .then((cached) => cached || (req.mode === 'navigate' ? caches.match('./') : null)))
   );
 });

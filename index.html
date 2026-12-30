@@ -228,15 +228,16 @@
   <!-- Toast container -->
   <div class="toast-container" id="toast-container" aria-live="polite" aria-atomic="true"></div>
 
-  <!-- Aviso de instalación PWA -->
-  <div class="install-banner" id="install-banner" role="dialog" aria-label="Instalar Las Pizzas de Eli" hidden>
-    <img class="install-banner-icon" src="img/icon-192.png" alt="" width="38" height="38" aria-hidden="true">
-    <div class="install-banner-text">
-      <strong>Instalá Las Pizzas de Eli</strong>
-      <span id="install-banner-hint">Acceso rápido desde tu pantalla de inicio</span>
+  <!-- Modal de instalación PWA -->
+  <div class="install-modal-overlay" id="install-modal" hidden>
+    <div class="install-modal-backdrop" id="install-backdrop"></div>
+    <div class="install-modal-card" role="dialog" aria-modal="true" aria-labelledby="install-modal-title">
+      <img class="install-modal-icon" src="img/icon-192.png" alt="" width="56" height="56" aria-hidden="true">
+      <h2 class="install-modal-title" id="install-modal-title">Instalá Las Pizzas de Eli</h2>
+      <p class="install-modal-desc" id="install-modal-hint">Pedí desde un ícono en tu pantalla de inicio, sin tener que buscar la web.</p>
+      <button class="install-modal-btn" id="install-btn" type="button">Instalar</button>
+      <button class="install-modal-dismiss" id="install-close" type="button">Ahora no</button>
     </div>
-    <button class="install-banner-btn" id="install-btn" type="button">Instalar</button>
-    <button class="install-banner-close" id="install-close" type="button" aria-label="Cerrar">&times;</button>
   </div>
 
   <script src="app.js"></script>
