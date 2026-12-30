@@ -884,10 +884,7 @@ async function checkoutWhatsApp() {
       }
     } catch (e) {}
 
-    const isMobile = typeof navigator !== 'undefined'
-      && /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '');
-    const canShareFiles = isMobile
-      && pdfFile
+    const canShareFiles = pdfFile
       && typeof navigator !== 'undefined'
       && navigator.canShare
       && navigator.canShare({ files: [pdfFile] });
