@@ -1,6 +1,6 @@
 /**
  * LAS PIZZAS DE ELI - Catálogo rápido (dark)
- * Vanilla JS: catálogo, filtros, carrito, checkout WhatsApp + PDF.
+ * Vanilla JS: catálogo, filtros, carrito, checkout por WhatsApp.
  */
 
 const WHATSAPP_NUMBER = '5493535698900';
@@ -609,255 +609,46 @@ function validateCustomerData(data) {
 }
 
 /* ==========================================
-   PDF (comprobante) - sin librerías
+   CHECKOUT: mensaje de WhatsApp
    ========================================== */
-function pad2(n) { return String(n).padStart(2, '0'); }
-
-function formatDateTime(date) {
-  const d = date instanceof Date ? date : new Date();
-  return pad2(d.getDate()) + '/' + pad2(d.getMonth() + 1) + '/' + d.getFullYear() + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
-}
-
-function toWinAnsiBytes(str) {
-  const replacements = {
-    '€':0x80,'‚':0x82,'ƒ':0x83,'„':0x84,'…':0x85,'†':0x86,'‡':0x87,'ˆ':0x88,'‰':0x89,'Š':0x8A,'‹':0x8B,'Œ':0x8C,'Ž':0x8E,
-    '‘':0x91,'’':0x92,'“':0x93,'”':0x94,'•':0x95,'–':0x96,'—':0x97,'˜':0x98,'™':0x99,'š':0x9A,'›':0x9B,'œ':0x9C,'ž':0x9E,'Ÿ':0x9F
-  };
-  const map = { 'Á':'A','É':'E','Í':'I','Ó':'O','Ú':'U','á':'a','é':'e','í':'i','ó':'o','ú':'u','Ñ':'N','ñ':'n','Ü':'U','ü':'u','¿':'?','¡':'!' };
-  const bytes = [];
-  for (let i = 0; i < str.length; i++) {
-    const ch = str[i];
-    const code = str.charCodeAt(i);
-    if (code === 10 || code === 13) { bytes.push(code); continue; }
-    if (code >= 32 && code <= 126) { bytes.push(code); }
-    else if (code >= 160 && code <= 255) { bytes.push(code); }
-    else if (replacements[ch] !== undefined) { bytes.push(replacements[ch]); }
-    else if (map[ch]) { bytes.push(map[ch].charCodeAt(0)); }
-    else { bytes.push(63); }
-  }
-  return bytes;
-}
-
-function escapePdfText(str) {
-  let out = '';
-  const s = String(str);
-  for (let i = 0; i < s.length; i++) {
-    const ch = s[i];
-    if (ch === '\\') out += '\\\\';
-    else if (ch === '(') out += '\\(';
-    else if (ch === ')') out += '\\)';
-    else if (ch === '\r') continue;
-    else if (ch === '\n') out += ' ';
-    else out += ch;
-  }
-  return out;
-}
-
-function wrapText(text, maxChars) {
-  const words = String(text).split(/\s+/).filter(Boolean);
-  const lines = [];
-  let current = '';
-  words.forEach(word => {
-    if (!current) { current = word; return; }
-    if ((current + ' ' + word).length <= maxChars) { current += ' ' + word; }
-    else { lines.push(current); current = word; }
-  });
-  if (current) lines.push(current);
-  return lines.length ? lines : [''];
-}
-
-function buildOrderPdfBlob(customer) {
-  const now = new Date();
-  const dateStr = formatDateTime(now);
-  const total = cartTotal();
-  const items = cart.map(item => ({
-    name: item.name,
-    category: item.categoryName,
-    quantity: item.quantity,
-    price: item.price,
-    subtotal: item.price * item.quantity
-  }));
-
-  const pageW = 595;
-  const pageH = 842;
-  const margin = 50;
-  let y = 790;
-  const lines = [];
-
-  function addText(text, x, yPos, font, size) {
-    const safe = escapePdfText(String(text));
-    lines.push('BT');
-    lines.push('/' + font + ' ' + size + ' Tf');
-    lines.push('1 0 0 1 ' + x.toFixed(2) + ' ' + yPos.toFixed(2) + ' Tm');
-    lines.push('(' + safe + ') Tj');
-    lines.push('ET');
-  }
-  function addLine(x1, y1, x2, y2, width) {
-    lines.push((width || 0.8) + ' w');
-    lines.push(x1.toFixed(2) + ' ' + y1.toFixed(2) + ' m ' + x2.toFixed(2) + ' ' + y2.toFixed(2) + ' l S');
-  }
-  function ensureSpace(minY) {
-    if (y < minY) { y = minY; return false; }
-    return true;
-  }
-
-  // Header
-  addText('Las Pizzas de Eli', margin, y, 'F2', 22); y -= 22;
-  addText('Rotiseria artesanal - Villa Nueva / Villa Maria, Cordoba', margin, y, 'F1', 10); y -= 24;
-  addLine(margin, y, pageW - margin, y, 1); y -= 22;
-
-  addText('Comprobante de pedido', margin, y, 'F2', 14); y -= 18;
-  addText('Fecha: ' + dateStr, margin, y, 'F1', 10); y -= 16;
-  addText('Pedido generado desde la web', margin, y, 'F1', 10); y -= 18;
-  addLine(margin, y, pageW - margin, y, 0.6); y -= 20;
-
-  // Datos del cliente
-  addText('Datos del cliente', margin, y, 'F2', 11); y -= 16;
-  addText('Nombre: ' + (customer.name || '-'), margin, y, 'F1', 10); y -= 14;
-  addText('Telefono: ' + (customer.phone || '-'), margin, y, 'F1', 10); y -= 14;
-  const entregaLabel = customer.deliveryMethod === 'pickup' ? 'Retiro en el local' : 'Envio por cadete';
-  addText('Entrega: ' + entregaLabel, margin, y, 'F1', 10); y -= 14;
-  if (customer.deliveryMethod === 'delivery') {
-    const addrLines = wrapText('Direccion: ' + (customer.address || '-'), 75);
-    addrLines.forEach(l => { addText(l, margin, y, 'F1', 10); y -= 14; });
-  }
-  if (customer.notes) {
-    const noteLines = wrapText('Nota: ' + customer.notes, 75);
-    noteLines.forEach(l => { addText(l, margin, y, 'F1', 10); y -= 14; });
-  }
-
-  y -= 6;
-  addLine(margin, y, pageW - margin, y, 0.6); y -= 20;
-
-  // Tabla
-  const colItem = margin;
-  const colQty = 340;
-  const colUnit = 395;
-  const colSub = 480;
-  addText('Producto', colItem, y, 'F2', 10);
-  addText('Cant.', colQty, y, 'F2', 10);
-  addText('Unitario', colUnit, y, 'F2', 10);
-  addText('Subtotal', colSub, y, 'F2', 10);
-  y -= 10;
-  addLine(margin, y, pageW - margin, y, 0.6);
-  y -= 16;
-
-  items.forEach((item) => {
-    const nameLines = wrapText(item.name + ' (' + item.category + ')', 40);
-    if (y < 110) {
-      addText('... (lista continua)', colItem, y, 'F1', 9);
-      y -= 14;
-      return;
-    }
-    addText(nameLines[0], colItem, y, 'F1', 10);
-    addText(String(item.quantity), colQty, y, 'F1', 10);
-    addText(formatPrice(item.price), colUnit, y, 'F1', 10);
-    addText(formatPrice(item.subtotal), colSub, y, 'F1', 10);
-    y -= 14;
-    for (let i = 1; i < nameLines.length; i++) {
-      if (y < 110) break;
-      addText(nameLines[i], colItem, y, 'F1', 10);
-      y -= 14;
-    }
-    y -= 4;
-  });
-
-  y -= 6;
-  addLine(margin, y, pageW - margin, y, 0.8);
-  y -= 24;
-  addText('TOTAL:', colUnit, y, 'F2', 13);
-  addText(formatPrice(total), colSub - 10, y, 'F2', 13);
-  y -= 30;
-  addLine(margin, y, pageW - margin, y, 0.6);
-  y -= 20;
-
-  addText('Gracias por tu pedido!', margin, y, 'F2', 11); y -= 16;
-  addText('Las Pizzas de Eli - WhatsApp: ' + WHATSAPP_DISPLAY_NUMBER, margin, y, 'F1', 9);
-
-  const contentStream = lines.join('\n');
-  const encoderParts = [];
-  let offset = 0;
-  const xref = [];
-
-  function pushString(s) {
-    const bytes = toWinAnsiBytes(s);
-    encoderParts.push(bytes);
-    offset += bytes.length;
-  }
-  function addObject(id, body) {
-    xref[id] = offset;
-    pushString(id + ' 0 obj\n' + body + '\nendobj\n');
-  }
-
-  pushString('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
-  addObject(1, '<< /Type /Catalog /Pages 2 0 R >>');
-  addObject(2, '<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
-  addObject(3, '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents 6 0 R >>');
-  addObject(4, '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');
-  addObject(5, '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
-
-  const contentBytes = toWinAnsiBytes(contentStream);
-  xref[6] = offset;
-  pushString('6 0 obj\n<< /Length ' + contentBytes.length + ' >>\nstream\n');
-  encoderParts.push(contentBytes);
-  offset += contentBytes.length;
-  pushString('\nendstream\nendobj\n');
-
-  const xrefOffset = offset;
-  const objCount = 7;
-  pushString('xref\n');
-  pushString('0 ' + objCount + '\n');
-  pushString('0000000000 65535 f \n');
-  for (let i = 1; i < objCount; i++) {
-    const pos = String(xref[i] || 0).padStart(10, '0');
-    pushString(pos + ' 00000 n \n');
-  }
-  pushString('trailer\n<< /Size ' + objCount + ' /Root 1 0 R >>\n');
-  pushString('startxref\n' + xrefOffset + '\n%%EOF\n');
-
-  const totalLen = encoderParts.reduce((sum, part) => sum + part.length, 0);
-  const out = new Uint8Array(totalLen);
-  let p = 0;
-  for (const part of encoderParts) { out.set(part, p); p += part.length; }
-  return new Blob([out], { type: 'application/pdf' });
-}
-
-/* ==========================================
-   CHECKOUT: PDF + WhatsApp
-   ========================================== */
-function buildPdfFileName() {
-  const d = new Date();
-  const stamp = d.getFullYear() + pad2(d.getMonth() + 1) + pad2(d.getDate()) + '-' + pad2(d.getHours()) + pad2(d.getMinutes());
-  return 'pedido-las-pizzas-de-eli-' + stamp + '.pdf';
-}
-
-function downloadBlob(blob, filename) {
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = filename;
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
-
-function openWhatsAppChat() {
-  const url = 'https://web.whatsapp.com/send?phone=' + WHATSAPP_NUMBER;
+function openWhatsAppWithText(message) {
+  const url = 'https://wa.me/' + WHATSAPP_NUMBER + '?text=' + encodeURIComponent(message);
   const win = window.open(url, '_blank', 'noopener');
   if (!win) {
     window.location.href = url;
   }
 }
 
-function finishCheckout(message) {
-  cart = [];
-  saveCart();
-  renderCart();
-  showToast(message, 'success', 6500);
+function buildWhatsAppMessage(customer) {
+  const lines = [];
+  lines.push('Hola! Quiero hacer un pedido en *Las Pizzas de Eli*:');
+  lines.push('');
+  lines.push('*Detalle del pedido:*');
+  cart.forEach(item => {
+    const subtotal = item.price * item.quantity;
+    lines.push('- ' + item.quantity + ' x ' + item.name + ' (' + item.categoryName + ') - ' + formatPrice(subtotal));
+  });
+  lines.push('');
+  lines.push('*TOTAL: ' + formatPrice(cartTotal()) + '*');
+  lines.push('');
+  lines.push('*Datos del cliente:*');
+  lines.push('Nombre: ' + customer.name);
+  lines.push('Teléfono: ' + customer.phone);
+  if (customer.deliveryMethod === 'pickup') {
+    lines.push('Entrega: Retiro en el local');
+  } else {
+    lines.push('Entrega: Envío por cadete');
+    lines.push('Dirección: ' + customer.address);
+  }
+  if (customer.notes) {
+    lines.push('Nota: ' + customer.notes);
+  }
+  lines.push('');
+  lines.push('Gracias!');
+  return lines.join('\n');
 }
 
-async function checkoutWhatsApp() {
+function checkoutWhatsApp() {
   if (cart.length === 0) {
     showToast('Agregá productos al carrito antes de confirmar.', 'error');
     return;
@@ -867,61 +658,13 @@ async function checkoutWhatsApp() {
   if (!validateCustomerData(customer)) return;
   saveCustomer(customer);
 
-  const btn = document.getElementById('checkout-btn');
-  const originalHtml = btn ? btn.innerHTML : '';
-  if (btn) {
-    btn.disabled = true;
-    btn.innerHTML = '<span>Preparando pedido...</span>';
-  }
+  const message = buildWhatsAppMessage(customer);
+  openWhatsAppWithText(message);
 
-  try {
-    const pdfBlob = buildOrderPdfBlob(customer);
-    const fileName = buildPdfFileName();
-    let pdfFile = null;
-    try {
-      if (typeof File === 'function') {
-        pdfFile = new File([pdfBlob], fileName, { type: 'application/pdf' });
-      }
-    } catch (e) {}
-
-    const canShareFiles = pdfFile
-      && typeof navigator !== 'undefined'
-      && navigator.canShare
-      && navigator.canShare({ files: [pdfFile] });
-
-    if (canShareFiles) {
-      try {
-        await navigator.share({ files: [pdfFile] });
-        finishCheckout('PDF listo: elegí WhatsApp y el chat del local (' + WHATSAPP_DISPLAY_NUMBER + '), y tocá enviar.');
-        return;
-      } catch (shareErr) {
-        if (shareErr && shareErr.name === 'AbortError') {
-          showToast('Se canceló el envío. Podés intentarlo de nuevo.');
-          return;
-        }
-        console.warn('Share falló, usando fallback:', shareErr);
-      }
-    }
-
-    downloadBlob(pdfBlob, fileName);
-
-    if (!WHATSAPP_NUMBER || /X/.test(WHATSAPP_NUMBER)) {
-      showToast('Se descargó el PDF. Configurá el número de WhatsApp en app.js.', 'error');
-      return;
-    }
-
-    openWhatsAppChat();
-    finishCheckout('Se descargó "' + fileName + '". En el chat del local (' + WHATSAPP_DISPLAY_NUMBER + '), adjuntá ese PDF y tocá enviar.');
-
-  } catch (err) {
-    console.error('Error al generar el pedido:', err);
-    showToast('No se pudo generar el comprobante. Intentá de nuevo.', 'error');
-  } finally {
-    if (btn) {
-      btn.disabled = cart.length === 0;
-      btn.innerHTML = originalHtml;
-    }
-  }
+  cart = [];
+  saveCart();
+  renderCart();
+  showToast('Pedido listo: se abrió el chat del local (' + WHATSAPP_DISPLAY_NUMBER + ') con el detalle. Revisá el mensaje y tocá enviar.', 'success', 6500);
 }
 
 /* ==========================================
