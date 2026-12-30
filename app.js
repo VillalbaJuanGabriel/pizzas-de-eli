@@ -703,7 +703,7 @@ function buildOrderPdfBlob(customer) {
 
   // Header
   addText('Las Pizzas de Eli', margin, y, 'F2', 22); y -= 22;
-  addText('Rotiseria artesanal - Villa Maria / Villa Nueva, Cordoba', margin, y, 'F1', 10); y -= 24;
+  addText('Rotiseria artesanal - Villa Nueva / Villa Maria, Cordoba', margin, y, 'F1', 10); y -= 24;
   addLine(margin, y, pageW - margin, y, 1); y -= 22;
 
   addText('Comprobante de pedido', margin, y, 'F2', 14); y -= 18;
